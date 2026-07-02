@@ -1,12 +1,14 @@
-import os 
+from io import BytesIO
+import os
+
+import matplotlib.pyplot as plt
 import pandas as pd
 from docx import Document
-from docx.shared import Pt, Inches
-from io import BytesIO
+from docx.shared import Inches, Pt
 
-from .utils import (format_descriptive_table, format_posthoc_table, format_p)
-from .report import build_anova_summary_table
 from .plotter import plot_mean_trend, plot_group_means, plot_tukey_heatmap
+from .report import build_anova_summary_table
+from .utils import format_descriptive_table, format_p, format_posthoc_table
 
 
 def export_anova_to_csv(anova_results, output_dir):
@@ -105,13 +107,16 @@ def add_figure_to_doc(doc, fig, width=6):
     """
     Add a matplotlib figure to a Word document.
     """
+    if fig is None:
+        return
+
     buf = BytesIO()
     fig.savefig(buf, format="png", bbox_inches="tight", dpi=300)
     buf.seek(0)
 
     doc.add_picture(buf, width=Inches(width))
     buf.close()
-    
+    plt.close(fig)
 
 def export_anova_to_docx(anova_results, output_dir):
     """
@@ -226,5 +231,4 @@ def export_anova_to_docx(anova_results, output_dir):
         doc.save(file_path)
 
         print(f"Saved DOCX: {file_path}")
-
 
