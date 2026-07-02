@@ -112,11 +112,17 @@ def plot_mean_trend(wave_means: pd.DataFrame, dv: str) -> plt.Figure:
 
     
 
-def plot_tukey_heatmap(result: ANOVAResult) -> plt.Figure:
+def plot_tukey_heatmap(result: ANOVAResult) -> plt.Figure | None:
     """
     Tukey HSD post-hoc pairwise comparison heatmap.
     Shows mean differences and significance levels.
+
+    Returns None when post-hoc analysis was not run, which is the normal
+    outcome for a non-significant ANOVA result.
     """
+    if result.posthoc_df is None or result.posthoc_df.empty:
+        return None
+
     df: pd.DataFrame = result.posthoc_df.copy()
     dv_title = result.dv.replace("_", " ").title()
 
