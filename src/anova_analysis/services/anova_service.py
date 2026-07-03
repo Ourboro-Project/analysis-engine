@@ -1,5 +1,7 @@
 import pandas as pd
-from ..strategies.one_way import run_anova
+
+from anova_analysis.strategies.one_way import run_anova
+
 
 def run_anova_service(df, iv, dv_list, wave_col):
     """

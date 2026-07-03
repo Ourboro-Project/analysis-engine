@@ -1,6 +1,7 @@
 import pandas as pd
 import numpy as np
 
+
 def calculate_group_statistics(
     df: pd.DataFrame,
     iv: str,

@@ -1,6 +1,8 @@
-from scipy.stats import f_oneway
-from ..models import ANOVAResult
 import numpy as np
+from scipy.stats import f_oneway
+
+from anova_analysis.models import ANOVAResult
+
 
 def validate_anova(manual_result: ANOVAResult, df, iv, dv) -> dict:
     """

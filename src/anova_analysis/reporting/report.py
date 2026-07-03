@@ -1,6 +1,8 @@
-from ..models import ANOVAResult
-from .utils import format_p, interpret_eta_squared, format_posthoc_table, format_descriptive_table, format_year_means_table
 import pandas as pd
+
+from anova_analysis.models import ANOVAResult
+from anova_analysis.reporting.utils import format_p, interpret_eta_squared, format_posthoc_table, format_descriptive_table, format_year_means_table
+
 
 def generate_report(result: ANOVAResult) -> str:
         """
@@ -150,7 +152,7 @@ def generate_html_report(result: ANOVAResult) -> str:
         f"{'statistically significant' if result.is_significant else 'non-significant'} "
         f"effect of group on {dv_title}, "
         f"F({result.df_between}, {result.df_within}) = {result.F:.2f}, "
-        f"{format_p(result.p, with_prefix=False)}{eta_str}.</p>"
+        f"{format_p(result.p)}{eta_str}.</p>"
     )
 
     # Table 2
@@ -188,3 +190,139 @@ def generate_html_report(result: ANOVAResult) -> str:
         {table_posthoc}
     </div>
     """
+
+
+def generate_full_html_report(anova_results: ANOVAResult) -> str:
+    """
+    Generate a full HTML report for all ANOVA results across waves and dependent variables.
+    """
+    html_reports = []
+
+    # Create one HTML report section per dependent variable
+    for item in anova_results:
+        dv = item["dv"]
+        dv_title = dv.replace("_", " ").title()
+
+        # Table 1: mean trends across waves
+        year_df = format_year_means_table(item["wave_means"])
+        year_df.index.name = None
+        year_df.columns.name = None
+        wave_means_html = year_df.to_html(index=False, classes="apa-table")
+        table_wave_trend = f"""
+        <div class="wave-means-section">
+            <h2>Overview Across Waves</h2>
+            <h3>Table 1. {dv_title} Index Mean Trends by Wave</h3>
+            {wave_means_html}
+        </div>
+        """
+
+        wave_blocks = []
+        for wave, r in item["by_wave"].items():
+            wave_blocks.append(f"""
+            <div class="wave-section">
+                <h3>Wave: {wave}</h3>             
+                <h3>ANOVA Summary</h3>
+                {generate_html_report(r)}
+            </div>
+            """)
+
+        html_reports.append(f"""
+        <details>
+            <summary>DV: {dv}</summary>
+            {table_wave_trend}
+            <h2>Detailed ANOVA Results by Wave</h2>
+            {''.join(wave_blocks)}
+        </details>
+        """)
+
+    full_html = f"""
+<html>
+<head>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<meta charset="UTF-8">
+<style>
+body {{
+    font-family: "Inter", Arial, sans-serif;
+    font-size: 12pt;
+    line-height: 1.5;
+    margin: 40px;
+    color: #000;
+}}
+.anova-report {{
+    max-width: 850px;
+    margin: auto;
+}}
+.apa-table {{
+    border-collapse: collapse;
+    margin: 16px 0;
+    width: 100%;
+    font-family: "Inter", Arial, sans-serif;
+}}
+.apa-table th,
+.apa-table td {{
+    border: 1px solid #333;
+    padding: 6px 10px;
+    text-align: left;  
+    vertical-align: top;
+}}
+.apa-table th {{
+    font-weight: bold;  
+    border-top: 2px solid #000;
+    border-bottom: 1px solid #000;
+}}
+.apa-table tr:last-child td {{
+    border-bottom: 2px solid #000;
+}}
+h2, h3 {{
+    font-weight: bold;
+    margin-top: 20px;
+}}
+p {{
+    margin: 6px 0;
+}}
+details {{
+    margin: 12px 0;
+    border: 1px solid #e6e6e6;
+    border-radius: 8px;
+    background: #fafafa;
+    overflow: hidden;
+    padding: 10px 14px;
+}}
+summary {{
+    font-size: 16px;
+    font-weight: 600;
+    padding: 10px 12px;
+    cursor: pointer;    
+}}
+summary:hover {{
+    background: #f0f4ff;
+}}
+details[open] {{
+    border-color: #1a73e8;
+    background: #ffffff;
+}}
+details[open] summary {{
+    color: #1a73e8;
+}}
+.wave-section {{
+    padding-bottom: 16px;
+    margin: 16px 0;
+    border-bottom: 2px solid #e6e6e6;
+}}
+.wave-means-section {{
+    margin-top: 20px;
+    padding-top: 12px;
+    padding-bottom: 12px;
+    border-top: 2px solid #e6e6e6;
+}}
+</style>
+</head>
+<body>
+<div class="anova-report">
+<h2>One-Way ANOVA Report</h2>
+{''.join(html_reports)}
+</div>
+</body>
+</html>
+"""
+    return full_html

@@ -1,10 +1,12 @@
 import matplotlib.pyplot as plt
+from matplotlib.lines import Line2D
 import seaborn as sns
 import numpy as np
 import pandas as pd
-from ..models import ANOVAResult
-from matplotlib.lines import Line2D
-from .utils import format_p_star
+
+from anova_analysis.models import ANOVAResult
+from anova_analysis.reporting.utils import format_p_star
+
 
 # Default plot style for all figures
 plt.rcParams.update({
