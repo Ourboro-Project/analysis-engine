@@ -1,7 +1,6 @@
-from pathlib import Path
-
 import pandas as pd
 
+from anova_analysis.utils.paths import get_base_dir
 from anova_analysis.services.anova_service import run_anova_service 
 from anova_analysis.reporting.report import generate_report, generate_apa_report, generate_full_html_report
 from anova_analysis.reporting.exporter import export_anova_to_csv, export_anova_to_docx
@@ -9,11 +8,12 @@ from anova_analysis.reporting.exporter import export_anova_to_csv, export_anova_
 
 def main():
 
-    BASE_DIR = Path(__file__).resolve().parent.parent.parent
+    BASE_DIR = get_base_dir()
     OUTPUT_DIR = BASE_DIR / "outputs"
     OUTPUT_DIR.mkdir(exist_ok=True)
 
-    df = pd.read_csv(BASE_DIR/"datasets"/"sample_anova_input.csv")
+    # Temporary development/testing input
+    df = pd.read_csv(BASE_DIR/"datasets"/"sample_anova_input.csv") 
 
     # Run ANOVA separately for each wave (Y0, Y1, Y2)
     anova_results = run_anova_service(
@@ -42,7 +42,3 @@ def main():
 
     # Word(docx) export
     export_anova_to_docx(anova_results, OUTPUT_DIR)
-
-
-if __name__ == "__main__":
-    main()
