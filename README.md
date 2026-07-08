@@ -1,7 +1,9 @@
 # ANOVA Research Analysis Project
 
 ## 1. Project Overview
-This project analyzes survey/research data using ANOVA methods to evaluate differences across groups, time, and questions.
+This project provides a Python-based ANOVA analysis pipeline for survey and research data.
+
+The pipeline analyzes group differences across multiple outcome variables and survey waves, and generates statistical reports and exported results for further analysis.
 
 ---
 
@@ -23,13 +25,13 @@ The project may later include:
 
 ---
 
-## 3. Environment Setup Instructions
+## 3. Installation Instructions
 
 ### Clone Repository
 
 ```bash
-git clone <repo-url>
-cd anova-analysis
+git clone <repository-url>
+cd anova_analysis
 ```
 
 ### Create conda environment (first time only)
@@ -47,37 +49,21 @@ conda activate anova_env
 conda env update -f environment.yml --prune
 ```
 
+### Install Project Package
+```bash
+pip install -e .
+```
+
 ---
 
 ## 4. Run Analysis
 
-This project uses Jupyter Notebook for analysis.
-
-
-Open Jupyter Notebook:
-
-### 1) VS Code (Recommended)
-
-- Open project in VS Code
-
-- Select kernel : `anova_env`
-
-- Run cells : `Shift + Enter`
-
-
-### 2) Terminal (Jupyter)
+The analysis pipeline can be executed as a Python module.
 
 ```bash
-conda activate anova_env
-jupyter notebook
+python -m anova_analysis
 ```
-
-Then open `notebooks/repeated_anova.ipynb`
-
-- Kernel setup (if not available)
-```bash
-python -m ipykernel install --user --name anova_env
-```
+- Ensure that the `anova_env` environment is activated before running the pipeline.
 
 ---
 
@@ -87,12 +73,31 @@ python -m ipykernel install --user --name anova_env
 - scipy
 - statsmodels
 - seaborn
+- matplotlib
 
 ---
 
 ## 6. Project Structure
-- /datasets -> raw and processed data
-- /notebooks -> Jupyter analysis (ANOVA implementation)
-- /outputs -> results, figures, and exported outputs
-- /src -> reusable Python scripts and functions (future use if needed)
-- environment.yml → environment setup
+```text
+anova_analysis/
+│
+├── anova_analysis/              # Core Python package
+│   ├── __main__.py              # Entry point for `python -m anova_analysis`
+│   ├── main.py                  # Application workflow
+│   ├── models.py                # Data models
+│   │
+│   ├── modules/                 # Statistical analysis modules
+│   ├── services/                # Analysis service layer
+│   ├── strategies/              # Extensible ANOVA strategy implementations
+│   ├── reporting/               # Report generation and export
+│   ├── schemas/                 # Data contracts and schemas
+│   └── utils/                   # Shared utilities
+│
+├── tests/                       # Test and validation scripts
+├── datasets/                    # Local development/testing data (not included)
+├── outputs/                     # Generated reports and exported results
+│
+├── environment.yml              # Conda environment setup
+├── pyproject.toml               # Python package configuration
+└── README.md
+```

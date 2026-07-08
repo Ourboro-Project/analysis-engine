@@ -1,5 +1,6 @@
-from dataclasses import dataclass, field
 import pandas as pd
+from dataclasses import dataclass, field
+
 
 @dataclass
 class ANOVAResult:

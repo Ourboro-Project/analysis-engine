@@ -1,4 +1,5 @@
-from ..models import ANOVAResult
+from anova_analysis.models import ANOVAResult
+
 
 def calculate_effect_size(result: ANOVAResult) -> float:
     """

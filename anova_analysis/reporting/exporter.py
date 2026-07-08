@@ -6,9 +6,9 @@ import pandas as pd
 from docx import Document
 from docx.shared import Inches, Pt
 
-from .plotter import plot_mean_trend, plot_group_means, plot_tukey_heatmap
-from .report import build_anova_summary_table
-from .utils import format_descriptive_table, format_p, format_posthoc_table
+from anova_analysis.reporting.plotter import plot_mean_trend, plot_group_means, plot_tukey_heatmap
+from anova_analysis.reporting.report import build_anova_summary_table
+from anova_analysis.reporting.utils import format_descriptive_table, format_p, format_posthoc_table
 
 
 def export_anova_to_csv(anova_results, output_dir):

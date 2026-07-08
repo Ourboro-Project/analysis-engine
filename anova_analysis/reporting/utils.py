@@ -1,5 +1,6 @@
 import pandas as pd
 
+
 def format_p(p: float, with_prefix: bool = True) -> str:
     """
     Format p-value in a readable way.

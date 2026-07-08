@@ -1,9 +1,10 @@
-from ..modules.stats import calculate_sum_of_squares, calculate_anova_statistics
-from ..modules.descriptive import calculate_group_statistics
-from ..modules.effect_size import calculate_effect_size
-from ..modules.posthoc import run_posthoc
-from ..models import ANOVAResult
 import pandas as pd
+
+from anova_analysis.modules.stats import calculate_sum_of_squares, calculate_anova_statistics
+from anova_analysis.modules.descriptive import calculate_group_statistics
+from anova_analysis.modules.effect_size import calculate_effect_size
+from anova_analysis.modules.posthoc import run_posthoc
+from anova_analysis.models import ANOVAResult
 
 
 def run_anova(df, iv, dv, alpha: float = 0.05) -> ANOVAResult:
