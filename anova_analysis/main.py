@@ -1,7 +1,7 @@
 import pandas as pd
 
 from anova_analysis.utils.paths import get_base_dir
-from anova_analysis.services.anova_service import run_anova_service 
+from anova_analysis.services.anova_service import run_anova_service, run_difference_anova_service 
 from anova_analysis.reporting.report import generate_report, generate_apa_report, generate_full_html_report
 from anova_analysis.reporting.exporter import export_anova_to_csv, export_anova_to_docx
 
@@ -42,3 +42,34 @@ def main():
 
     # Word(docx) export
     export_anova_to_docx(anova_results, OUTPUT_DIR)
+
+
+    # Temporary development input for difference analysis validation
+    diff_df = pd.read_csv(
+    BASE_DIR/"datasets"/"sample_difference_input.csv", 
+    na_values=[
+        "",
+        " ",
+        "NA",
+        "N/A",
+        "na",
+        "NULL",
+        "null",
+        "None",
+        "NONE"
+    ])
+
+    difference_results = run_difference_anova_service(
+        df=diff_df,
+        iv="cluster_label",
+        dv_list=["happiness", "home_satisfaction", "economic_resilience"]
+    )
+    
+    # Generate console reports for difference ANOVA validation/debugging
+    for item in difference_results:
+        print(print("========== Difference ANOVA Results ==========\n"))
+        print(f"\nDV: {item['dv']}")
+
+        for comparison_label, anova_result in item["difference_results"].items():
+            print(f"\nComparison: {comparison_label}")
+            print(generate_report(anova_result))

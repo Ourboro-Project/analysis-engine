@@ -1,5 +1,6 @@
 import pandas as pd
 
+from anova_analysis.modules.difference import find_wave_columns, fill_missing_wave_values, add_difference_variables
 from anova_analysis.strategies.one_way import run_anova
 
 
@@ -44,6 +45,60 @@ def run_anova_service(df, iv, dv_list, wave_col):
             "dv": dv,
             "wave_means": wave_means,
             "by_wave": wave_results  # {"Y0": ANOVAResult, "Y1": ..., "Y2": ...}
+        })
+
+    return results
+
+
+def run_difference_anova_service(df, iv, dv_list):
+    """
+    Run ANOVA on difference variables generated from wave comparisons.
+
+    Args:
+        df: input dataframe
+        iv: independent variable column name
+        dv_list: list of dependent variables
+
+    Returns:
+        list of dicts, one per DV, each containing:
+        - dv: dependent variable name
+        - difference_results: dict of {comparison: ANOVAResult} for each wave comparison
+          (e.g., {"Y1-Y0": ANOVAResult, "Y2-Y0": ANOVAResult})
+    """
+
+    results = []
+
+    for dv in dv_list:
+
+        analysis_df = df.copy()
+
+        wave_columns = find_wave_columns(analysis_df, dv)
+
+        filled_df = fill_missing_wave_values(
+            analysis_df,
+            list(wave_columns.values())
+        )
+
+        difference_variables = add_difference_variables(
+            analysis_df,
+            dv,
+            wave_columns
+        )
+
+        difference_results = {}
+
+        for diff_dv in difference_variables:
+     
+            result = run_anova(
+                filled_df,
+                iv,
+                diff_dv["column"]
+            )
+            difference_results[diff_dv["label"]] = result
+
+        results.append({
+        "dv": dv,
+        "difference_results": difference_results # {"Y1-Y0": ANOVAResult, "Y2-Y0": ..., "Y2-Y1": ...}
         })
 
     return results
