@@ -89,3 +89,100 @@ def format_p_star(p):
         return "*"
     else:
         return "ns"
+
+
+def format_cluster_change_summary(group_stats: pd.DataFrame) -> pd.DataFrame:
+    """
+    Format cluster mean changes for Difference ANOVA reporting.
+    """
+    desc = format_descriptive_table(group_stats)
+
+    return (
+        desc[["Cluster", "Mean"]]
+        .rename(columns={"Mean": "Mean Change"})
+        .copy()
+    )
+
+def get_report_css() -> str:
+    return """
+    <style>
+    body {
+        font-family: "Inter", Arial, sans-serif;
+        font-size: 12pt;
+        line-height: 1.5;
+        margin: 40px;
+        color: #000;
+    }
+    .anova-report {
+        max-width: 850px;
+        margin: auto;
+    }
+    .apa-table {
+        border-collapse: collapse;
+        margin: 16px 0;
+        width: 100%;
+        font-family: "Inter", Arial, sans-serif;
+    }
+    .apa-table th,
+    .apa-table td {
+        border: 1px solid #333;
+        padding: 6px 10px;
+        text-align: left;  
+        vertical-align: top;
+    }
+    .apa-table th {
+        font-weight: bold;  
+        border-top: 2px solid #000;
+        border-bottom: 1px solid #000;
+    }
+    .apa-table tr:last-child td {
+        border-bottom: 2px solid #000;
+    }
+    h2, h3 {
+        font-weight: bold;
+        margin-top: 20px;
+    }
+    p {
+        margin: 6px 0;
+    }
+    details {
+        margin: 12px 0;
+        border: 1px solid #e6e6e6;
+        border-radius: 8px;
+        background: #fafafa;
+        overflow: hidden;
+        padding: 10px 14px;
+    }
+    summary {
+        font-size: 16px;
+        font-weight: 600;
+        padding: 10px 12px;
+        cursor: pointer;    
+    }
+    summary:hover {
+        background: #f0f4ff;
+    }
+    details[open] {
+        border-color: #1a73e8;
+        background: #ffffff;
+    }
+    details[open] summary {
+        color: #1a73e8;
+    }
+    .wave-section {
+        padding-bottom: 16px;
+        margin: 16px 0;
+        border-bottom: 2px solid #e6e6e6;
+    }
+    .wave-means-section,
+    .comparison-section {
+        margin-top: 20px;
+        padding-top: 12px;
+        padding-bottom: 12px;
+        border-top: 2px solid #e6e6e6;
+    }
+    .report-section {
+        margin-top: 30px;
+    }
+    </style>
+    """
