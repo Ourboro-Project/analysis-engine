@@ -80,7 +80,7 @@ def run_difference_anova_service(df, iv, dv_list):
         )
 
         difference_variables = add_difference_variables(
-            analysis_df,
+            filled_df,
             dv,
             wave_columns
         )

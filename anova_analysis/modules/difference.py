@@ -49,7 +49,10 @@ def find_wave_columns(df: pd.DataFrame, dv: str) -> dict[int, str]:
 
 def fill_missing_wave_values(df: pd.DataFrame, wave_columns: list[str]) -> pd.DataFrame:
     """
-    Fill missing wave values using the respondent's mean across available waves.
+    Handle missing wave values for longitudinal analysis.
+
+    - Participants with fewer than two available wave values are excluded.
+    - Missing values are replaced using the mean of the same wave variable from other participants' available responses.
 
     Args:
         df: input dataframe
@@ -62,18 +65,16 @@ def fill_missing_wave_values(df: pd.DataFrame, wave_columns: list[str]) -> pd.Da
     # Extract only the current DV's wave columns
     wave_df = df[wave_columns]
 
-    # Calculate respondent-level mean across available waves
-    respondent_means = wave_df.mean(axis=1)
+    # Count available (non-missing) responses per respondent
+    available_counts = wave_df.notna().sum(axis=1)
 
-    # Ensure each respondent has at least one available wave response
-    if respondent_means.isna().any():
-        raise ValueError(
-            "Cannot fill missing values when all wave responses are missing for a respondent"
-        )
+    # Exclude respondents with fewer than 2 available waves
+    df = df[available_counts >= 2].copy()
     
-    # Replace missing values with the respondent's mean
+    # Fill missing values using column-wise mean (other participants' responses)
     for col in wave_columns:
-        df[col] = df[col].fillna(respondent_means)
+        col_mean = df[col].mean()  # mean of available responses for this wave
+        df[col] = df[col].fillna(col_mean)
 
     return df
 
