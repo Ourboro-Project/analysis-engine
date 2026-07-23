@@ -1,6 +1,11 @@
+import base64
+from io import BytesIO
+
 import pandas as pd
+import matplotlib.pyplot as plt
 
 from anova_analysis.models import ANOVAResult, PairedTTestResult
+from anova_analysis.reporting.plotter import plot_change_distribution
 from anova_analysis.reporting.utils import format_p, interpret_eta_squared, format_posthoc_table, format_descriptive_table, format_year_means_table, format_cluster_change_summary, get_report_css
 
 
@@ -344,6 +349,21 @@ def generate_paired_ttest_html_report(result: PairedTTestResult) -> str:
         classes="apa-table"
     )
 
+def figure_to_html(fig):
+    """
+    Convert a matplotlib Figure into an HTML <img> tag.
+    """
+    buffer = BytesIO()
+    fig.savefig(buffer, format="png", dpi=300, bbox_inches="tight")
+    buffer.seek(0)
+
+    image_base64 = base64.b64encode(buffer.read()).decode("utf-8")
+
+    buffer.close()
+    plt.close(fig)
+
+    return f'<img src="data:image/png;base64,{image_base64}" style="max-width:100%; height:auto;">'
+
 
 def generate_full_difference_html_report(difference_results, paired_results):
 
@@ -366,6 +386,12 @@ def generate_full_difference_html_report(difference_results, paired_results):
                 paired_item["paired_ttest_results"][comparison]
             )
 
+            fig = plot_change_distribution(
+                paired_result.individual_changes,
+                paired_result.comparison,
+                paired_result.mean_change
+            )
+
             comparison_blocks.append(
                 f"""
                 <div class="comparison-section">
@@ -375,6 +401,11 @@ def generate_full_difference_html_report(difference_results, paired_results):
                     <div class="report-section">
                         <h3>1. Overall Change (Paired t-test)</h3>
                         {generate_paired_ttest_html_report(paired_result)}
+                    </div>
+
+                    <div class="report-section">
+                        <h4>Figure 1. Distribution of Individual Changes</h4>
+                        {figure_to_html(fig)}
                     </div>
 
                     <div class="report-section">

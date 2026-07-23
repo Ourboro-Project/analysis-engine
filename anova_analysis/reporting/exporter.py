@@ -6,7 +6,7 @@ import pandas as pd
 from docx import Document
 from docx.shared import Inches, Pt
 
-from anova_analysis.reporting.plotter import plot_mean_trend, plot_group_means, plot_tukey_heatmap
+from anova_analysis.reporting.plotter import plot_mean_trend, plot_group_means, plot_tukey_heatmap, plot_change_distribution
 from anova_analysis.reporting.report import build_anova_summary_table
 from anova_analysis.reporting.utils import format_descriptive_table, format_p, format_posthoc_table, format_cluster_change_summary
 
@@ -322,6 +322,18 @@ def export_difference_anova_to_docx(difference_results, paired_ttest_results, ou
                 }
             ])
             df_to_word_table(doc, paired_ttest_df)
+            add_spacing(doc, 12)
+
+            # Individual change distribution visualization
+            doc.add_heading(
+                f"Figure 1. Distribution of Individual Changes", level=3
+            )
+            fig = plot_change_distribution(
+                paired_ttest_result.individual_changes,
+                paired_ttest_result.comparison,
+                paired_ttest_result.mean_change
+                )
+            add_figure_to_doc(doc, fig, width=5.5)
             add_spacing(doc, 12)
 
             # Cluster Change Summary

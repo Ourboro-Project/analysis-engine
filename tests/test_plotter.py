@@ -10,6 +10,7 @@ from anova_analysis.reporting.plotter import (
     plot_group_means,
     plot_mean_trend,
     plot_tukey_heatmap,
+    plot_change_distribution
 )
 
 
@@ -88,4 +89,23 @@ def test_plot_tukey_heatmap_returns_annotated_figure() -> None:
         "Life Happiness Tukey HSD Post-hoc - (Wave Y2)"
     )
     assert len(figure.axes[0].get_xticklabels()) == 3
+    plt.close(figure)
+
+
+def test_plot_change_distribution_returns_histogram_figure() -> None:
+    changes = pd.Series([-1.0, -0.5, 0.2, 0.8, 1.5])
+
+    figure = plot_change_distribution(
+        changes,
+        comparison="Y1-Y0",
+        mean_change=0.2
+    )
+
+    assert isinstance(figure, plt.Figure)
+    assert figure.axes[0].get_title() == (
+        "Individual Change Distribution (Y1-Y0)"
+    )
+    assert len(figure.axes[0].patches) > 0
+    assert len(figure.axes[0].lines) == 2
+
     plt.close(figure)

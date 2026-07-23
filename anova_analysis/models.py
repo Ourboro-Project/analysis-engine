@@ -67,4 +67,8 @@ class PairedTTestResult:
     t: float
     p: float
 
+    # Raw difference values used in the paired t-test.
+    # Kept for reporting and visualization (e.g., distribution plot) without recalculating differences.
+    individual_changes: pd.Series | None = None 
+
     

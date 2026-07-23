@@ -29,6 +29,7 @@ def run_paired_ttest(df, difference_column:str, comparison:str) -> PairedTTestRe
         comparison=comparison,
         mean_change=mean_change,
         t=t_stat,
-        p=p_value
+        p=p_value,
+        individual_changes=differences
     )
     
