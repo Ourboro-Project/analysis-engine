@@ -2,6 +2,7 @@ import pandas as pd
 
 from anova_analysis.utils.paths import get_base_dir
 from anova_analysis.services.anova_service import run_anova_service, run_difference_anova_service 
+from anova_analysis.services.paired_ttest_service import run_paired_ttest_service
 from anova_analysis.reporting.report import generate_report, generate_apa_report, generate_full_html_report, generate_full_difference_html_report
 from anova_analysis.reporting.exporter import export_anova_to_csv, export_anova_to_docx, export_difference_anova_to_csv, export_difference_anova_to_docx
 
@@ -59,28 +60,47 @@ def main():
         "NONE"
     ])
 
+    difference_dv_list = ["happiness", "home_satisfaction", "economic_resilience"]
+
     difference_results = run_difference_anova_service(
         df=diff_df,
         iv="cluster_label",
-        dv_list=["happiness", "home_satisfaction", "economic_resilience"]
+        dv_list=difference_dv_list
     )
+
+    paired_ttest_results = run_paired_ttest_service(
+            df=diff_df,
+            dv_list=difference_dv_list
+        )
     
-    # Generate console reports for difference ANOVA validation/debugging
+    # Generate console reports for difference analysis validation/debugging
+    print("\n========== Difference ANOVA Results ==========\n")
     for item in difference_results:
-        print("========== Difference ANOVA Results ==========\n")
         print(f"DV: {item['dv']}")
 
         for comparison_label, difference_result in item["difference_results"].items():
             print(f"\nComparison: {comparison_label}")
             print(generate_report(difference_result))
 
-    # HTML report for difference ANOVA
-    difference_html_report = generate_full_difference_html_report(difference_results)
+    print("\n========== Paired t-test Results ========== ")
+    for dv_result in paired_ttest_results:
+        print(f"\nDV: {dv_result['dv']}")
+
+        for comparison, result in dv_result["paired_ttest_results"].items():
+            print(
+                comparison,
+                f"Mean Change: {result.mean_change:.3f}",
+                f"t: {result.t:.3f}",
+                f"p: {result.p:.4f}"
+            )
+
+    # HTML report for difference analysis (paired t-test + difference ANOVA)
+    difference_html_report = generate_full_difference_html_report(difference_results, paired_ttest_results)
     with open(OUTPUT_DIR / "difference_anova_report.html", "w", encoding="utf-8") as f:
         f.write(difference_html_report)
 
-    # CSV export for difference ANOVA 
-    export_difference_anova_to_csv(difference_results, OUTPUT_DIR)
+    # CSV export for difference analysis results 
+    export_difference_anova_to_csv(difference_results, paired_ttest_results, OUTPUT_DIR)
 
-    # Word(docx) export for difference ANOVA
-    export_difference_anova_to_docx(difference_results, OUTPUT_DIR)
+    # Word(docx) export for difference analysis results
+    export_difference_anova_to_docx(difference_results, paired_ttest_results, OUTPUT_DIR)

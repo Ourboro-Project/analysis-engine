@@ -1,6 +1,6 @@
 import pandas as pd
 
-from anova_analysis.models import ANOVAResult
+from anova_analysis.models import ANOVAResult, PairedTTestResult
 from anova_analysis.reporting.utils import format_p, interpret_eta_squared, format_posthoc_table, format_descriptive_table, format_year_means_table, format_cluster_change_summary, get_report_css
 
 
@@ -304,7 +304,7 @@ def generate_difference_html_report(result: ANOVAResult) -> str:
         )
 
         posthoc_html = f"""
-        <h3>Post-hoc Comparisons (Tukey HSD)</h3>
+        <h4>2.3 Post-hoc Comparisons (Tukey HSD)</h4>
         {posthoc_df.to_html(
             index=False,
             classes="apa-table"
@@ -315,11 +315,11 @@ def generate_difference_html_report(result: ANOVAResult) -> str:
     return f"""
     <div class="anova-report">
 
-        <h3>Cluster Change Summary</h3>
+        <h4>2.1 Cluster Change Summary</h4>
         {cluster_summary_html}
 
         <div class="report-section">
-            <h3>ANOVA Results</h3>
+            <h4>2.2 ANOVA Results</h4>
             {anova_result_html}
         </div>
 
@@ -330,18 +330,41 @@ def generate_difference_html_report(result: ANOVAResult) -> str:
     </div>
     """
 
-def generate_full_difference_html_report(difference_results):
+def generate_paired_ttest_html_report(result: PairedTTestResult) -> str:
+    paired_df = pd.DataFrame([
+        {
+            "Mean Change": round(result.mean_change, 3),
+            "t": round(result.t, 3),
+            "p": format_p(result.p)
+        }
+    ])
+
+    return paired_df.to_html(
+        index=False,
+        classes="apa-table"
+    )
+
+
+def generate_full_difference_html_report(difference_results, paired_results):
 
     difference_html_reports = []
+
+    paired_result_map = {item["dv"]: item for item in paired_results}
 
     for item in difference_results:
 
         dv = item["dv"]
         dv_title = dv.replace("_", " ").title()
 
+        paired_item = paired_result_map[dv]
+
         comparison_blocks = []
 
         for comparison, result in item["difference_results"].items():
+
+            paired_result = (
+                paired_item["paired_ttest_results"][comparison]
+            )
 
             comparison_blocks.append(
                 f"""
@@ -349,7 +372,15 @@ def generate_full_difference_html_report(difference_results):
 
                     <h3>Comparison: {comparison}</h3>
 
-                    {generate_difference_html_report(result)}
+                    <div class="report-section">
+                        <h3>1. Overall Change (Paired t-test)</h3>
+                        {generate_paired_ttest_html_report(paired_result)}
+                    </div>
+
+                    <div class="report-section">
+                        <h3>2. Group Difference in Change (Difference ANOVA)</h3>
+                        {generate_difference_html_report(result)}
+                    </div>
 
                 </div>
                 """
@@ -379,7 +410,7 @@ def generate_full_difference_html_report(difference_results):
 </head>
 <body>
 <div class="anova-report">
-<h2>Change Analysis (Difference ANOVA)</h2>
+<h2>Change Analysis</h2>
 {''.join(difference_html_reports)}
 </div>
 </body>

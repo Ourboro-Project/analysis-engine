@@ -93,12 +93,15 @@ def format_p_star(p):
 
 def format_cluster_change_summary(group_stats: pd.DataFrame) -> pd.DataFrame:
     """
-    Format cluster mean changes for Difference ANOVA reporting.
+    Format cluster-level mean changes for Difference ANOVA reporting.
+
+    Mean changes represent the average of generated wave difference variables
+    (e.g., Y1-Y0, Y2-Y0) within each cluster.
     """
     desc = format_descriptive_table(group_stats)
 
     return (
-        desc[["Cluster", "Mean"]]
+        desc[["Cluster", "N", "Mean"]]
         .rename(columns={"Mean": "Mean Change"})
         .copy()
     )
@@ -182,7 +185,8 @@ def get_report_css() -> str:
         border-top: 2px solid #e6e6e6;
     }
     .report-section {
-        margin-top: 30px;
+        margin-bottom: 30px;
+        padding-bottom: 10px;
     }
     </style>
     """
