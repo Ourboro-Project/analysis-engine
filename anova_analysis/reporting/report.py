@@ -1,7 +1,7 @@
 import pandas as pd
 
 from anova_analysis.models import ANOVAResult
-from anova_analysis.reporting.utils import format_p, interpret_eta_squared, format_posthoc_table, format_descriptive_table, format_year_means_table
+from anova_analysis.reporting.utils import format_p, interpret_eta_squared, format_posthoc_table, format_descriptive_table, format_year_means_table, format_cluster_change_summary, get_report_css
 
 
 def generate_report(result: ANOVAResult) -> str:
@@ -240,82 +240,7 @@ def generate_full_html_report(anova_results: ANOVAResult) -> str:
 <head>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
 <meta charset="UTF-8">
-<style>
-body {{
-    font-family: "Inter", Arial, sans-serif;
-    font-size: 12pt;
-    line-height: 1.5;
-    margin: 40px;
-    color: #000;
-}}
-.anova-report {{
-    max-width: 850px;
-    margin: auto;
-}}
-.apa-table {{
-    border-collapse: collapse;
-    margin: 16px 0;
-    width: 100%;
-    font-family: "Inter", Arial, sans-serif;
-}}
-.apa-table th,
-.apa-table td {{
-    border: 1px solid #333;
-    padding: 6px 10px;
-    text-align: left;  
-    vertical-align: top;
-}}
-.apa-table th {{
-    font-weight: bold;  
-    border-top: 2px solid #000;
-    border-bottom: 1px solid #000;
-}}
-.apa-table tr:last-child td {{
-    border-bottom: 2px solid #000;
-}}
-h2, h3 {{
-    font-weight: bold;
-    margin-top: 20px;
-}}
-p {{
-    margin: 6px 0;
-}}
-details {{
-    margin: 12px 0;
-    border: 1px solid #e6e6e6;
-    border-radius: 8px;
-    background: #fafafa;
-    overflow: hidden;
-    padding: 10px 14px;
-}}
-summary {{
-    font-size: 16px;
-    font-weight: 600;
-    padding: 10px 12px;
-    cursor: pointer;    
-}}
-summary:hover {{
-    background: #f0f4ff;
-}}
-details[open] {{
-    border-color: #1a73e8;
-    background: #ffffff;
-}}
-details[open] summary {{
-    color: #1a73e8;
-}}
-.wave-section {{
-    padding-bottom: 16px;
-    margin: 16px 0;
-    border-bottom: 2px solid #e6e6e6;
-}}
-.wave-means-section {{
-    margin-top: 20px;
-    padding-top: 12px;
-    padding-bottom: 12px;
-    border-top: 2px solid #e6e6e6;
-}}
-</style>
+{get_report_css()}
 </head>
 <body>
 <div class="anova-report">
@@ -326,3 +251,138 @@ details[open] summary {{
 </html>
 """
     return full_html
+
+
+def generate_difference_html_report(result: ANOVAResult) -> str:
+    """
+    Generate HTML report for Difference ANOVA result.
+    """
+
+    eta_str = (
+        f"η² = {result.eta_squared:.3f}"
+        if result.eta_squared is not None
+        else ""
+    )
+
+    cluster_summary_html = (
+        format_cluster_change_summary(result.group_stats)
+        .to_html(
+            index=False,
+            classes="apa-table"
+        )
+    )
+
+    anova_result_html = f"""
+    <p>
+    <strong>F-statistic:</strong>
+    F({result.df_between}, {result.df_within}) = {result.F:.3f}
+    </p>
+
+    <p>
+    <strong>p-value:</strong>
+    {format_p(result.p)}
+    </p>
+
+    <p>
+    <strong>Effect Size:</strong>
+    {eta_str}
+    </p>
+    """
+
+    posthoc_html = ""
+
+    if result.is_significant and result.posthoc_df is not None:
+
+        posthoc_df = format_posthoc_table(
+            result.posthoc_df
+        ).drop(
+            columns=[
+                "Tukey_Statistic",
+                "Effect size (Hedges’ g)"
+            ],
+            errors="ignore"
+        )
+
+        posthoc_html = f"""
+        <h3>Post-hoc Comparisons (Tukey HSD)</h3>
+        {posthoc_df.to_html(
+            index=False,
+            classes="apa-table"
+        )}
+        """
+
+
+    return f"""
+    <div class="anova-report">
+
+        <h3>Cluster Change Summary</h3>
+        {cluster_summary_html}
+
+        <div class="report-section">
+            <h3>ANOVA Results</h3>
+            {anova_result_html}
+        </div>
+
+        <div class="report-section">
+            {posthoc_html}
+        </div>
+
+    </div>
+    """
+
+def generate_full_difference_html_report(difference_results):
+
+    difference_html_reports = []
+
+    for item in difference_results:
+
+        dv = item["dv"]
+        dv_title = dv.replace("_", " ").title()
+
+        comparison_blocks = []
+
+        for comparison, result in item["difference_results"].items():
+
+            comparison_blocks.append(
+                f"""
+                <div class="comparison-section">
+
+                    <h3>Comparison: {comparison}</h3>
+
+                    {generate_difference_html_report(result)}
+
+                </div>
+                """
+            )
+
+
+        difference_html_reports.append(
+            f"""
+            <details>
+
+                <summary>
+                Change Analysis: {dv_title}
+                </summary>
+
+                {''.join(comparison_blocks)}
+
+            </details>
+            """
+        )
+
+    full_difference_html = f"""
+<html>
+<head>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<meta charset="UTF-8">
+{get_report_css()}
+</head>
+<body>
+<div class="anova-report">
+<h2>Change Analysis (Difference ANOVA)</h2>
+{''.join(difference_html_reports)}
+</div>
+</body>
+</html>
+"""
+    return full_difference_html

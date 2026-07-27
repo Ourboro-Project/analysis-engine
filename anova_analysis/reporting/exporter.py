@@ -8,7 +8,7 @@ from docx.shared import Inches, Pt
 
 from anova_analysis.reporting.plotter import plot_mean_trend, plot_group_means, plot_tukey_heatmap
 from anova_analysis.reporting.report import build_anova_summary_table
-from anova_analysis.reporting.utils import format_descriptive_table, format_p, format_posthoc_table
+from anova_analysis.reporting.utils import format_descriptive_table, format_p, format_posthoc_table, format_cluster_change_summary
 
 
 def export_anova_to_csv(anova_results, output_dir):
@@ -72,6 +72,45 @@ def export_anova_to_csv(anova_results, output_dir):
         )
 
         file_path = os.path.join(output_dir, f"{dv}.csv")
+        final_df.to_csv(file_path, index=False)
+
+        print(f"Saved CSV: {file_path}")
+
+
+def export_difference_anova_to_csv(difference_results, output_dir):
+    """
+    Export Difference ANOVA results into CSV files (one file per DV).
+    """
+    os.makedirs(output_dir, exist_ok=True)
+
+    for item in difference_results:
+
+        dv = item["dv"]
+        sections = []
+
+        for comparison, result in item["difference_results"].items():
+
+            # Cluster mean change summary
+            cluster_summary = format_cluster_change_summary(result.group_stats).copy()
+            cluster_summary.insert(0, "Section", f"{comparison} - Cluster Change Summary")
+            sections.append(cluster_summary)
+
+            # ANOVA result summary
+            anova_summary = build_anova_summary_table(result).copy()
+            anova_summary.insert(0, "Section", f"{comparison} - ANOVA Results")
+            sections.append(anova_summary)
+
+            # Posthoc
+            if result.is_significant and result.posthoc_df is not None:
+
+                posthoc = format_posthoc_table(result.posthoc_df).copy()
+                posthoc = posthoc.drop(columns=["Tukey_Statistic", "Effect size (Hedges’ g)"], errors="ignore")
+                posthoc.insert( 0, "Section", f"{comparison} - Post-hoc")
+                sections.append(posthoc)
+
+        final_df = pd.concat(sections, ignore_index=True, sort=False)
+
+        file_path = os.path.join(output_dir,f"{dv}_difference_anova.csv")
         final_df.to_csv(file_path, index=False)
 
         print(f"Saved CSV: {file_path}")
@@ -232,3 +271,65 @@ def export_anova_to_docx(anova_results, output_dir):
 
         print(f"Saved DOCX: {file_path}")
 
+
+def export_difference_anova_to_docx(difference_results, output_dir):
+    """
+    Export Difference ANOVA results into Word reports (one file per DV).
+    """
+    os.makedirs(output_dir, exist_ok=True)
+
+    for item in difference_results:
+
+        dv = item["dv"]
+        dv_title = dv.replace("_", " ").title()
+        doc = Document()
+        doc.add_heading(f"Change Analysis (Difference ANOVA): {dv_title}", level=1)
+        add_spacing(doc, 12)
+
+        for comparison, result in item["difference_results"].items():
+
+            doc.add_heading(f"Comparison: {comparison}", level=2)
+
+            # Cluster Change Summary
+            doc.add_heading("Cluster Change Summary", level=3)
+            cluster_summary = format_cluster_change_summary(result.group_stats)
+            df_to_word_table(doc, cluster_summary)
+            add_spacing(doc, 12)
+
+            # ANOVA Results
+            doc.add_heading("ANOVA Results", level=3)
+            anova_lines = [
+                f"F({result.df_between}, {result.df_within}) = {result.F:.3f}",
+                format_p(result.p)
+            ]
+
+            if result.eta_squared is not None:
+                anova_lines.append(
+                    f"η² = {result.eta_squared:.3f}"
+                )
+
+            doc.add_paragraph("\n".join(anova_lines))
+            add_spacing(doc, 12)
+
+            # Post-hoc
+            if result.is_significant and result.posthoc_df is not None:
+
+                doc.add_heading("Post-hoc Comparisons (Tukey HSD)", level=3)
+
+                posthoc = format_posthoc_table(result.posthoc_df).copy()
+                posthoc = posthoc.drop(
+                    columns=[
+                        "Tukey_Statistic",
+                        "Effect size (Hedges’ g)"
+                    ],
+                    errors="ignore"
+                )
+
+                df_to_word_table(doc, posthoc)
+                add_spacing(doc, 12)
+
+            add_spacing(doc, 18)
+
+        file_path = os.path.join(output_dir, f"{dv}_difference_anova.docx")
+        doc.save(file_path)
+        print(f"Saved DOCX: {file_path}")
