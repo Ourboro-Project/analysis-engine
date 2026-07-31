@@ -1,4 +1,6 @@
 import pandas as pd
+import pytest
+from math import isfinite
 
 from anova_analysis.strategies.paired_ttest import run_paired_ttest
 from anova_analysis.services.paired_ttest_service import run_paired_ttest_service
@@ -20,11 +22,11 @@ def test_run_paired_ttest_calculates_mean_change_and_statistics():
         "happiness_diff_y1_y0",
         "Y1-Y0",
     )
-
+    
     assert result.mean_change == 3.0
     assert result.comparison == "Y1-Y0"
-    assert result.t is not None
-    assert result.p is not None
+    assert isfinite(float(result.t))
+    assert isfinite(float(result.p))
 
 
 def test_run_paired_ttest_service_returns_expected_structure():
@@ -50,9 +52,9 @@ def test_run_paired_ttest_service_returns_expected_structure():
     }
 
     for result in results[0]["paired_ttest_results"].values():
-        assert result.mean_change is not None
-        assert result.t is not None
-        assert result.p is not None
+        assert isfinite(float(result.mean_change))
+        assert isfinite(float(result.t))
+        assert isfinite(float(result.p))
 
 
 def test_run_paired_ttest_service_handles_missing_values():
@@ -73,3 +75,29 @@ def test_run_paired_ttest_service_handles_missing_values():
     assert paired["Y1-Y0"].mean_change == 4
     assert paired["Y2-Y0"].mean_change == 2.5
     assert paired["Y2-Y1"].mean_change == -1.5
+
+
+def test_run_paired_ttest_rejects_single_valid_change():
+    df = pd.DataFrame({
+        "happiness_diff_y1_y0": [2.0]
+    })
+
+    with pytest.raises(ValueError, match="paired t-test requires at least two valid changes."):
+        run_paired_ttest(
+            df,
+            "happiness_diff_y1_y0",
+            "Y1-Y0",
+        )
+
+
+def test_run_paired_ttest_rejects_zero_variance_changes():
+    df = pd.DataFrame({
+        "happiness_diff_y1_y0": [2.0, 2.0, 2.0, 2.0]
+    })
+
+    with pytest.raises(ValueError, match="zero variance"):
+        run_paired_ttest(
+            df,
+            "happiness_diff_y1_y0",
+            "Y1-Y0",
+        )

@@ -176,10 +176,11 @@ def plot_tukey_heatmap(result: ANOVAResult) -> plt.Figure | None:
     cbar = ax.collections[0].colorbar
     cbar.set_label("Pairwise Mean Difference", labelpad=10)
 
-    new_labels = ["\n".join(label.split()) for label in groups]
+    display_labels = [str(label) for label in groups]
+    wrapped_labels = ["\n".join(label.split()) for label in display_labels]
 
-    ax.set_xticklabels(new_labels, rotation=0, ha="center")
-    ax.set_yticklabels(groups, rotation=0, va="center")
+    ax.set_xticklabels(wrapped_labels, rotation=0, ha="center")
+    ax.set_yticklabels(display_labels, rotation=0, va="center")
     ax.set_title(f"{dv_title} Tukey HSD Post-hoc - (Wave {result.wave_label})", pad=16, fontsize=12, fontweight='bold')   
     # Statistical significance legend
     ax.text(

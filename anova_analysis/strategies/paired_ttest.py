@@ -1,3 +1,4 @@
+from math import isfinite
 from scipy.stats import ttest_1samp
 
 from anova_analysis.models import PairedTTestResult
@@ -21,7 +22,23 @@ def run_paired_ttest(df, difference_column:str, comparison:str) -> PairedTTestRe
 
     differences = df[difference_column].dropna()
 
+    # Validate sufficient data, non-zero variance, and finite test results
+    if len(differences) < 2:
+        raise ValueError(
+            f"{comparison}: paired t-test requires at least two valid changes."
+        )
+
+    if differences.nunique() < 2:
+        raise ValueError(
+            f"{comparison}: paired t-test is undefined because changes have zero variance."
+        )
+
     t_stat, p_value = ttest_1samp(differences, popmean=0)
+
+    if not isfinite(t_stat) or not isfinite(p_value):
+        raise ValueError(
+            f"{comparison}: paired t-test produced a non-finite result."
+        )
 
     mean_change = differences.mean()
 
