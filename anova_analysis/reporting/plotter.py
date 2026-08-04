@@ -176,10 +176,11 @@ def plot_tukey_heatmap(result: ANOVAResult) -> plt.Figure | None:
     cbar = ax.collections[0].colorbar
     cbar.set_label("Pairwise Mean Difference", labelpad=10)
 
-    new_labels = ["\n".join(label.split()) for label in groups]
+    display_labels = [str(label) for label in groups]
+    wrapped_labels = ["\n".join(label.split()) for label in display_labels]
 
-    ax.set_xticklabels(new_labels, rotation=0, ha="center")
-    ax.set_yticklabels(groups, rotation=0, va="center")
+    ax.set_xticklabels(wrapped_labels, rotation=0, ha="center")
+    ax.set_yticklabels(display_labels, rotation=0, va="center")
     ax.set_title(f"{dv_title} Tukey HSD Post-hoc - (Wave {result.wave_label})", pad=16, fontsize=12, fontweight='bold')   
     # Statistical significance legend
     ax.text(
@@ -194,3 +195,67 @@ def plot_tukey_heatmap(result: ANOVAResult) -> plt.Figure | None:
     plt.tight_layout()
     
     return fig
+
+
+def plot_change_distribution(
+    individual_changes: pd.Series,
+    comparison: str, 
+    mean_change: float
+) -> plt.Figure:
+    """
+    Plot distribution of individual longitudinal changes.
+
+    Shows how individual change scores are distributed around
+    zero change and the observed mean change.
+    """
+
+    fig, ax = plt.subplots(figsize=(8, 5))
+
+    hist_color = plt.cm.Set2(0)
+    changes = individual_changes.dropna()
+
+    ax.hist(
+        changes,
+        bins=10,
+        color=hist_color,
+        alpha=0.8,
+        edgecolor="black",
+        linewidth=1
+    )
+
+    ax.axvline(
+        0,
+        color="#666666",
+        linestyle="--",
+        linewidth=1.5,
+        label="Zero Change"
+    )
+
+    ax.axvline(
+        mean_change,
+        color="#d62728",
+        linestyle="-",
+        linewidth=2,
+        label=f"Mean Change = {mean_change:.2f}"
+    )
+
+    ax.set_title(
+        f"Individual Change Distribution ({comparison})",
+        pad=16,
+        fontsize=12,
+        fontweight="bold"
+    )
+
+    ax.set_xlabel("Individual Change Score")
+    ax.set_ylabel("Frequency")
+
+    ax.legend(
+        loc="upper left",
+        frameon=False,
+        fontsize=9.5
+    )
+
+    plt.tight_layout()
+
+    return fig
+

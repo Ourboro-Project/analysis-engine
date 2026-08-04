@@ -53,5 +53,22 @@ class ANOVAResult:
         """
         return self.p < self.alpha
     
+    
+@dataclass
+class PairedTTestResult:
+    """
+    Stores paired t-test results for generated longitudinal difference variables.
+
+    Each result represents whether the average change between two waves
+    (e.g., Y1-Y0) is significantly different from zero.
+    """
+    comparison: str
+    mean_change: float
+    t: float
+    p: float
+
+    # Raw difference values used in the paired t-test.
+    # Kept for reporting and visualization (e.g., distribution plot) without recalculating differences.
+    individual_changes: pd.Series | None = None 
 
     
