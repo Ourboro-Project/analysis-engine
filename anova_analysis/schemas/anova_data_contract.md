@@ -4,7 +4,7 @@
 
 This dataset is designed for One-Way ANOVA analysis.
 
-Each row represents one respondent at one survey wave (wide-format structure).
+Each row represents one respondent at one survey wave.
 
 ---
 

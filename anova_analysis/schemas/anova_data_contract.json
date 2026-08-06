@@ -1,6 +1,6 @@
 {
     "dataset_type": "analysis_ready_dataset",
-    "description": "Wide-format dataset for ANOVA analysis. Each row represents one respondent at one survey wave.",
+    "description": "Long-format dataset for ANOVA analysis. Each row represents one respondent at one survey wave.",
     "required_columns": {
         "ResponseId": {
             "type": "string",
@@ -25,9 +25,9 @@
         "Each row represents one respondent for one survey wave.",
         "ResponseId is used for data integrity and record alignment. It is not used in ANOVA calculations.",
         "The cluster_label column is used as the independent variable (IV) for One-Way ANOVA and as the group label in reports (current scope: single-factor analysis).",
-        "The wave column is used for descriptive wave-level mean comparisons in the current One-Way ANOVA reporting scope.",
+        "The wave column identifies the survey wave used for wave-specific and longitudinal analyses.",
         "All numeric feature columns are treated as potential dependent variables (DV candidates), including survey-derived metrics and census metadata variables.",
-        "The analysis layer performs ANOVA only on DVs explicitly provided by user input.",
+        "The analysis layer performs statistical analyses only on DVs explicitly provided by user input.",
         "Additional numeric features may be added without changing the schema."
     ]
 }
