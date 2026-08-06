@@ -43,8 +43,11 @@ def plot_group_means(result: ANOVAResult, iv: str) -> plt.Figure:
         alpha=0.9
     )
 
+    display_labels = [str(label) for label in df[iv]]
+    wrapped_labels = ["\n".join(label.split()) for label in display_labels]
+
     ax.set_xticks(x)
-    ax.set_xticklabels(df[iv], rotation=0, ha="center")
+    ax.set_xticklabels(wrapped_labels, rotation=0, ha="center")
     ax.set_title(f"{dv_title} by Cluster - (Wave {result.wave_label})", pad=16, fontsize=12, fontweight='bold')
     ax.set_ylabel(f"{dv_title} (Mean)", fontsize=10)
    
@@ -181,10 +184,14 @@ def plot_tukey_heatmap(result: ANOVAResult) -> plt.Figure | None:
 
     ax.set_xticklabels(wrapped_labels, rotation=0, ha="center")
     ax.set_yticklabels(display_labels, rotation=0, va="center")
+
+    max_lines = max(label.count("\n") + 1 for label in wrapped_labels)
+    legend_y = -0.15 - (max_lines - 1) * 0.08
+
     ax.set_title(f"{dv_title} Tukey HSD Post-hoc - (Wave {result.wave_label})", pad=16, fontsize=12, fontweight='bold')   
     # Statistical significance legend
     ax.text(
-        0.0, -0.15, 
+        0.0, legend_y, 
         "* p < 0.05, ** p < 0.01, *** p < 0.001, ns: non-significant", 
         transform=ax.transAxes, 
         ha="left", 

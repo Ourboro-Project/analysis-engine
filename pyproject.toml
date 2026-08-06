@@ -6,6 +6,21 @@ build-backend = "setuptools.build_meta"
 name = "anova_analysis"
 version = "0.1.0"
 requires-python = ">=3.11"
+dependencies = [
+    "pandas",
+    "numpy",
+    "scipy",
+    "statsmodels",
+    "seaborn",
+    "matplotlib",
+    "python-docx",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest",
+    "jupyter",
+]
 
 [tool.setuptools.packages.find]
 where = ["."]
